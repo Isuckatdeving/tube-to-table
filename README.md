@@ -20,7 +20,6 @@ Unlike bloated recipe and grocery apps packed with paywalls, pop-up ads, forced 
 
 1. **Open the Dashboard:**
    * Launch the live app at **[https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/)** (or open [index.html](index.html) locally in any modern browser).
-   * Works on desktop, tablet, and mobile — add it to your **iPhone (Safari → Share → Add to Home Screen)** or **Android (Chrome → ⋮ → Add to Home screen)** to run it as a full-screen standalone app with a custom icon.
    * On first launch, **17 starter recipes** are automatically seeded into your browser's local IndexedDB database.
 
 2. **Add New Recipes (In-App with Gemini AI):**
@@ -29,6 +28,21 @@ Unlike bloated recipe and grocery apps packed with paywalls, pop-up ads, forced 
 
 3. **Back Up or Transfer Your Data:**
    * Open **⚙️ Settings → IndexedDB Data Management** to export a timestamped JSON backup (`Recipes-Backup-YYYY-MM-DD.json`) or restore a previous backup on another device/browser.
+
+---
+
+## 📱 Install as an App on Your Phone
+
+You can install the dashboard straight to your Home Screen so it launches **full-screen with its own app icon** — no app store required:
+
+- **Android (Chrome):**
+  1. Open [https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/) in **Chrome**.
+  2. Tap the **`⋮`** menu in the top-right corner.
+  3. Tap **Add to Home screen** (or **Install app**) → **Add**.
+- **iPhone / iPad (Safari):**
+  1. Open [https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/) in **Safari**.
+  2. Tap the **Share** button (square with an up arrow).
+  3. Scroll down and tap **Add to Home Screen** → **Add**.
 
 ---
 
