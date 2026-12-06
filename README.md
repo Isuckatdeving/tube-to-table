@@ -6,6 +6,16 @@ A single-page, local-first, mobile-friendly interactive dashboard for managing r
 
 ---
 
+## 🔒 100% Free, Private & Ad-Free
+
+Unlike bloated recipe and grocery apps packed with paywalls, pop-up ads, forced logins, and user tracking, this app runs completely free right in your browser:
+
+- **No ads, no subscriptions, no accounts** — open the link and start using it immediately.
+- **Zero tracking or third-party servers** — all recipes, grocery lists, pantry selections, and settings stay privately on your device in local IndexedDB.
+- **Bring Your Own Key (optional)** — AI recipe importing uses your own Google Gemini API key, stored locally on your device and sent only directly to Google's API.
+
+---
+
 ## 🚀 Quick Start
 
 1. **Open the Dashboard:**
