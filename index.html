@@ -10,13 +10,14 @@
   <meta name="theme-color" content="#0b1120" id="meta-theme-color" />
   <title>Recipe Dashboard & Smart Grocery Planner</title>
 
-  <!-- Inline App Icon (SVG + dynamic PNG fallback for iOS Home Screen) -->
+  <!-- Inline App Icon (SVG + dynamic PNG fallback for iOS & Android Home Screen) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%2310b981'/%3E%3Cstop offset='100%25' stop-color='%23047857'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='128' height='128' rx='28' fill='url(%23g)'/%3E%3Ctext x='64' y='84' font-size='64' text-anchor='middle'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E" />
   <link rel="apple-touch-icon" id="apple-touch-icon-link" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='36' fill='%2310b981'/%3E%3Ctext x='90' y='118' font-size='92' text-anchor='middle'%3E%F0%9F%9B%92%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" id="pwa-manifest-link" href="data:application/manifest+json,%7B%22name%22%3A%22Recipe%20Dashboard%20%26%20Grocery%20Planner%22%2C%22short_name%22%3A%22Recipes%22%2C%22start_url%22%3A%22.%2F%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1120%22%2C%22theme_color%22%3A%22%230b1120%22%7D" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
 
   <!-- IndexedDB Wrapper (Dexie.js, same as FinPulse) -->
   <script src="https://unpkg.com/dexie@4.0.8/dist/dexie.min.js"></script>
@@ -1294,7 +1295,100 @@
     .toast.toast-error { background: var(--danger); }
     .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
 
-    /* ================= PRINT SHEET (INK-SAVING 2-COLUMN) ================= */
+    /* ================= PRINT STYLE PICKER MODAL ================= */
+    .print-style-option {
+      width: 100%;
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: all 0.15s ease;
+    }
+
+    .print-style-option:hover {
+      border-color: var(--primary-border);
+      background: var(--surface-hover);
+    }
+
+    .print-style-option.selected {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .print-style-icon {
+      font-size: 1.25rem;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+
+    .print-style-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .print-style-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 800;
+    }
+
+    .print-style-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: none;
+    }
+
+    .print-style-option.selected .print-style-badge {
+      display: inline;
+    }
+
+    .print-style-desc {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .print-cursive-sample {
+      font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', 'Apple Chancery', 'Brush Script MT', cursive;
+      font-size: 1.05rem;
+      color: var(--text);
+      margin-top: 4px;
+      opacity: 0.9;
+    }
+
+    .print-option-toggle {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .print-option-toggle input {
+      accent-color: var(--primary);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    /* ================= PRINT SHEET (CLASSIC 2-COL & CURSIVE CHECKLIST) ================= */
     #print-sheet { display: none; }
 
     @media print {
@@ -1406,6 +1500,75 @@
         padding-left: 4pt;
         white-space: nowrap;
       }
+
+      /* Style 2: Simple Cursive Checkbox List */
+      #print-sheet.print-style-cursive {
+        font-family: 'Caveat', 'Segoe Script', 'Bradley Hand', 'Apple Chancery', 'Brush Script MT', cursive !important;
+        max-width: 6.5in;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        border-bottom: 1pt solid #333333;
+        padding-bottom: 4pt;
+        margin-bottom: 12pt;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-title {
+        font-size: 24pt;
+        font-weight: 700;
+        color: #111111;
+        line-height: 1.1;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-date {
+        font-size: 13pt;
+        color: #555555;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6pt;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-row {
+        display: flex;
+        align-items: center;
+        gap: 10pt;
+        font-size: 17pt;
+        line-height: 1.25;
+        color: #111111;
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-row.is-checked {
+        color: #777777;
+        text-decoration: line-through;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-box {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 11pt;
+        height: 11pt;
+        border: 1pt solid #222222;
+        border-radius: 2pt;
+        flex-shrink: 0;
+        font-family: Arial, sans-serif;
+        font-size: 9pt;
+        line-height: 1;
+      }
+
+      #print-sheet.print-style-cursive .print-cursive-qty {
+        color: #444444;
+        font-size: 14pt;
+        margin-left: 4pt;
+      }
     }
   </style>
 </head>
@@ -1475,8 +1638,8 @@
               <p id="sidebar-recipe-count">0 recipes selected</p>
             </div>
             <div style="display: flex; gap: 6px;">
-              <button class="btn btn-sm" onclick="printShoppingList()" title="Print ink-saving 2-column shopping list" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: white;">
-                🖨️ Print
+              <button class="btn btn-sm" onclick="openPrintModal()" title="Choose print style and print shopping list" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: white;">
+                🖨️ Print ▾
               </button>
               <button class="btn btn-sm btn-primary" onclick="copyShoppingList()" title="Copy checklist to clipboard">
                 📋 Copy
@@ -1492,9 +1655,6 @@
               </label>
               <button class="btn btn-sm" id="hide-checked-desktop" onclick="toggleHideChecked()" style="font-size: 0.7rem; padding: 4px 8px;">
                 Hide Checked
-              </button>
-              <button class="btn btn-sm" id="include-checked-desktop" onclick="toggleIncludeCheckedInPrint()" style="font-size: 0.7rem; padding: 4px 8px;">
-                Print Checked: Off
               </button>
               <button class="btn btn-sm" onclick="clearCartChecks()" style="font-size: 0.7rem; padding: 4px 8px;">Reset</button>
             </div>
@@ -1587,7 +1747,7 @@
         <p id="drawer-recipe-count">0 recipes selected</p>
       </div>
       <div style="display: flex; gap: 6px;">
-        <button class="btn btn-sm" onclick="printShoppingList()" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: white;">🖨️ Print</button>
+        <button class="btn btn-sm" onclick="openPrintModal()" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: white;">🖨️ Print ▾</button>
         <button class="btn btn-sm btn-primary" onclick="copyShoppingList()">📋 Copy</button>
         <button class="btn btn-sm" onclick="closeMobileDrawer()">✕</button>
       </div>
@@ -1601,9 +1761,6 @@
         </label>
         <button class="btn btn-sm" id="hide-checked-mobile" onclick="toggleHideChecked()" style="font-size: 0.7rem; padding: 4px 8px;">
           Hide Checked
-        </button>
-        <button class="btn btn-sm" id="include-checked-mobile" onclick="toggleIncludeCheckedInPrint()" style="font-size: 0.7rem; padding: 4px 8px;">
-          Print Checked: Off
         </button>
         <button class="btn btn-sm" onclick="clearCartChecks()" style="font-size: 0.7rem; padding: 4px 8px;">Reset</button>
       </div>
@@ -1735,6 +1892,53 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-sm" onclick="closeSettingsModal()">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="saveSettingsModal()">Save Settings</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: PRINT STYLE PICKER ==================== -->
+  <div class="modal-overlay" id="print-modal" onclick="if(event.target === this) closePrintModal()">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3>🖨️ Print Shopping List</h3>
+        <button class="btn btn-sm" onclick="closePrintModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">Choose Print Style</div>
+
+          <button type="button" class="print-style-option" id="print-opt-classic" onclick="selectPrintStyle('classic')">
+            <span class="print-style-icon">📰</span>
+            <div class="print-style-info">
+              <div class="print-style-head">
+                <span>Classic 2-Column</span>
+                <span class="print-style-badge">✓ Selected</span>
+              </div>
+              <div class="print-style-desc">Ink-saving aisle groups with dotted leaders &amp; recipe summary.</div>
+            </div>
+          </button>
+
+          <button type="button" class="print-style-option" id="print-opt-cursive" onclick="selectPrintStyle('cursive')">
+            <span class="print-style-icon">✍️</span>
+            <div class="print-style-info">
+              <div class="print-style-head">
+                <span>Cursive Checklist</span>
+                <span class="print-style-badge">✓ Selected</span>
+              </div>
+              <div class="print-style-desc">Simple single-column checkbox list written in cursive.</div>
+              <div class="print-cursive-sample">☐ Yellow Onion (2) · ☐ Chicken Breast (2 lbs)</div>
+            </div>
+          </button>
+        </div>
+
+        <label class="print-option-toggle">
+          <span>Include checked-off items when printing</span>
+          <input type="checkbox" id="print-include-checked" onchange="toggleIncludeCheckedInPrint(this.checked)" />
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" onclick="closePrintModal()">Cancel</button>
+        <button type="button" class="btn btn-primary" onclick="executePrintShoppingList()">🖨️ Print Now</button>
       </div>
     </div>
   </div>
@@ -5115,6 +5319,7 @@
       hidePantryInShopping: false,
       hideCheckedInShopping: false,
       includeCheckedInPrint: false,
+      printStyle: "classic",
       selectedRecipeIds: [],
       cookThisWeekIds: [],
       recipeMultipliers: {},
@@ -5153,24 +5358,47 @@
       "Other Essentials": "📦"
     };
 
-    // Generate crisp PNG Apple Touch Icon dynamically for iOS Add-to-Home-Screen
+    // Generate crisp PNG icons for iOS Apple Touch Icon & Android Web App Manifest
+    function renderAppIconPng(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+      const grad = ctx.createLinearGradient(0, 0, size, size);
+      grad.addColorStop(0, "#10b981");
+      grad.addColorStop(1, "#047857");
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, size, size);
+      ctx.font = `${Math.round(size * 0.51)}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("🛒", size / 2, size * 0.53);
+      return canvas.toDataURL("image/png");
+    }
+
     function generateAppleTouchIcon() {
       try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 180;
-        canvas.height = 180;
-        const ctx = canvas.getContext("2d");
-        const grad = ctx.createLinearGradient(0, 0, 180, 180);
-        grad.addColorStop(0, "#10b981");
-        grad.addColorStop(1, "#047857");
-        ctx.fillStyle = grad;
-        ctx.fillRect(0, 0, 180, 180);
-        ctx.font = "92px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🛒", 90, 96);
         const link = document.getElementById("apple-touch-icon-link");
-        if (link) link.href = canvas.toDataURL("image/png");
+        if (link) link.href = renderAppIconPng(180);
+
+        const manifestLink = document.getElementById("pwa-manifest-link");
+        if (manifestLink && /^https?:$/i.test(window.location.protocol)) {
+          const manifest = {
+            name: "Recipe Dashboard & Smart Grocery Planner",
+            short_name: "Recipes",
+            start_url: window.location.href,
+            scope: new URL("./", window.location.href).href,
+            display: "standalone",
+            background_color: "#0b1120",
+            theme_color: "#0b1120",
+            icons: [
+              { src: renderAppIconPng(192), sizes: "192x192", type: "image/png", purpose: "any maskable" },
+              { src: renderAppIconPng(512), sizes: "512x512", type: "image/png", purpose: "any maskable" }
+            ]
+          };
+          const blob = new Blob([JSON.stringify(manifest)], { type: "application/manifest+json" });
+          manifestLink.href = URL.createObjectURL(blob);
+        }
       } catch (e) {}
     }
 
@@ -5188,7 +5416,8 @@
         { key: "pantryIngredients", value: Array.from(state.pantryIngredients) },
         { key: "hidePantryInShopping", value: appSettings.hidePantryInShopping },
         { key: "hideCheckedInShopping", value: appSettings.hideCheckedInShopping },
-        { key: "includeCheckedInPrint", value: appSettings.includeCheckedInPrint }
+        { key: "includeCheckedInPrint", value: appSettings.includeCheckedInPrint },
+        { key: "printStyle", value: appSettings.printStyle || "classic" }
       ]);
     }
 
@@ -5988,30 +6217,103 @@
     // 4. INK-SAVING 2-COLUMN PRINT
     // =========================================================================
     function updatePrintCheckedButtons() {
-      const label = appSettings.includeCheckedInPrint ? "Print Checked: On" : "Print Checked: Off";
-      ["include-checked-desktop", "include-checked-mobile"].forEach(id => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-        btn.textContent = label;
-        btn.classList.toggle("btn-toggle-active", !!appSettings.includeCheckedInPrint);
-      });
+      const style = appSettings.printStyle === "cursive" ? "cursive" : "classic";
+      const classicOpt = document.getElementById("print-opt-classic");
+      const cursiveOpt = document.getElementById("print-opt-cursive");
+      if (classicOpt) classicOpt.classList.toggle("selected", style === "classic");
+      if (cursiveOpt) cursiveOpt.classList.toggle("selected", style === "cursive");
+      const chk = document.getElementById("print-include-checked");
+      if (chk) chk.checked = !!appSettings.includeCheckedInPrint;
     }
 
-    function toggleIncludeCheckedInPrint() {
-      appSettings.includeCheckedInPrint = !appSettings.includeCheckedInPrint;
+    function openPrintModal() {
+      const { totalItemsCount } = aggregateIngredients();
+      if (totalItemsCount === 0) {
+        showToast("Select recipes first to print a shopping list!", true);
+        return;
+      }
+      updatePrintCheckedButtons();
+      document.getElementById("print-modal").classList.add("open");
+    }
+
+    function closePrintModal() {
+      document.getElementById("print-modal").classList.remove("open");
+    }
+
+    function selectPrintStyle(style) {
+      appSettings.printStyle = style === "cursive" ? "cursive" : "classic";
       saveUIState();
       updatePrintCheckedButtons();
-      showToast(appSettings.includeCheckedInPrint ? "Checked items will be included when printing" : "Checked items will be skipped when printing");
+    }
+
+    function toggleIncludeCheckedInPrint(checked) {
+      appSettings.includeCheckedInPrint = typeof checked === "boolean"
+        ? checked
+        : !appSettings.includeCheckedInPrint;
+      saveUIState();
+      updatePrintCheckedButtons();
+    }
+
+    function executePrintShoppingList() {
+      closePrintModal();
+      printShoppingList();
     }
 
     function populatePrintSheet() {
       const sheet = document.getElementById("print-sheet");
       const { groups, totalItemsCount } = aggregateIngredients();
       if (totalItemsCount === 0) {
+        sheet.className = "";
         sheet.innerHTML = "";
         return 0;
       }
 
+      const dateStr = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
+      const style = appSettings.printStyle === "cursive" ? "cursive" : "classic";
+
+      if (style === "cursive") {
+        const flatItems = [];
+        for (const cat of CATEGORY_ORDER) {
+          const rawItems = groups[cat];
+          if (!rawItems || rawItems.length === 0) continue;
+          rawItems.forEach(it => {
+            const isChecked = state.checkedShopItems.has(it.id);
+            if (appSettings.includeCheckedInPrint || !isChecked) {
+              flatItems.push({ ...it, isChecked });
+            }
+          });
+        }
+
+        if (flatItems.length === 0) {
+          sheet.className = "";
+          sheet.innerHTML = "";
+          return 0;
+        }
+
+        flatItems.sort((a, b) => {
+          if (a.isChecked !== b.isChecked) return a.isChecked ? 1 : -1;
+          return a.name.localeCompare(b.name);
+        });
+
+        sheet.className = "print-style-cursive";
+        sheet.innerHTML = `
+          <div class="print-cursive-header">
+            <div class="print-cursive-title">Grocery List</div>
+            <div class="print-cursive-date">${escapeHtml(dateStr)}</div>
+          </div>
+          <div class="print-cursive-list">
+            ${flatItems.map(it => `
+              <div class="print-cursive-row ${it.isChecked ? "is-checked" : ""}">
+                <span class="print-cursive-box">${it.isChecked ? "✓" : ""}</span>
+                <span>${escapeHtml(it.name)}<span class="print-cursive-qty">(${escapeHtml(it.qty)})</span></span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+        return flatItems.length;
+      }
+
+      sheet.className = "";
       const selectedNames = Array.from(state.selectedRecipeIds)
         .map(id => {
           const r = RECIPES_DATA.find(x => x.id === id);
@@ -6020,7 +6322,6 @@
         })
         .filter(Boolean);
 
-      const dateStr = new Date().toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
       let printableCount = 0;
       let groupsHtml = "";
 
@@ -6076,7 +6377,7 @@
       }
       const printableCount = populatePrintSheet();
       if (printableCount === 0) {
-        showToast("All items are checked off — turn 'Print Checked' On to print them.", true);
+        showToast("All items are checked off — enable 'Include checked-off items' to print them.", true);
         return;
       }
       window.print();

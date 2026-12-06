@@ -1,5 +1,7 @@
 # 🍳 Recipe Dashboard & Smart Grocery Planner
 
+**🌐 Live App:** [https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/)
+
 A single-page, local-first, mobile-friendly interactive dashboard for managing recipes, planning weekly meals, matching pantry ingredients, and generating smart combined grocery lists — powered by **IndexedDB (Dexie.js)** and **Google Gemini AI**.
 
 ---
@@ -7,8 +9,8 @@ A single-page, local-first, mobile-friendly interactive dashboard for managing r
 ## 🚀 Quick Start
 
 1. **Open the Dashboard:**
-   * Double-click [index.html](index.html) in your file explorer to open it in any modern web browser (Chrome, Edge, Safari, Firefox).
-   * Works on desktop, tablet, and mobile — and supports **Add to Home Screen** on iOS with a custom app icon.
+   * Launch the live app at **[https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/)** (or open [index.html](index.html) locally in any modern browser).
+   * Works on desktop, tablet, and mobile — add it to your **iPhone (Safari → Share → Add to Home Screen)** or **Android (Chrome → ⋮ → Add to Home screen)** to run it as a full-screen standalone app with a custom icon.
    * On first launch, **17 starter recipes** are automatically seeded into your browser's local IndexedDB database.
 
 2. **Add New Recipes (In-App with Gemini AI):**
@@ -53,9 +55,9 @@ A single-page, local-first, mobile-friendly interactive dashboard for managing r
 - **In-Store Grocery Checklist Controls:**
   - Interactive checkboxes that sort checked items to the bottom as you shop.
   - **Hide Checked / Show Checked** toggle to focus only on remaining items, plus **Reset** to clear checkmarks.
-- **🖨️ Ink-Saving 2-Column Print Sheet:**
-  - Generates a clean, printer-friendly 2-column grocery list with dotted leaders, date, and selected recipe summary (including batch multipliers).
-  - **Print Checked: Off / On** toggle lets you skip or include checked-off items when printing.
+- **🖨️ Selectable Print Styles (Classic 2-Column & Cursive Checklist):**
+  - Click **🖨️ Print ▾** to choose between the **Classic 2-Column** ink-saving aisle sheet (with dotted leaders, date, and recipe summary) or the **Cursive Checklist** (a simple single-column handwritten-style checkbox list).
+  - Includes an **Include checked-off items** toggle and remembers your preferred print style in IndexedDB.
 - **1-Click 📋 Copy to Clipboard:**
   - Exports a clean, formatted shopping list with `[ ]` checkboxes and recipe credits ready to paste into Apple Notes, Google Keep, or a text message.
 
@@ -63,4 +65,4 @@ A single-page, local-first, mobile-friendly interactive dashboard for managing r
 - **Default Dark Mode + Light Mode Toggle:** Modern dark theme by default with a 1-click theme switcher saved in IndexedDB.
 - **Independent Expand / Collapse:** Tap **▾ Show Ingredients** on any card, or use the header **▾ Expand** / **▴ Collapse** and **✓ All** / **✕ Clear** controls.
 - **Live Search & Filter:** Instant filtering by recipe title or ingredient (e.g., typing "chicken" or "onion").
-- **Mobile & iOS Optimized:** Floating shopping bar, smooth slide-up grocery drawer, safe-area viewport support, and dynamic Apple Touch Icon for Home Screen installation.
+- **Mobile & Standalone App Optimized (iPhone & Android):** Floating shopping bar, smooth slide-up grocery drawer, safe-area viewport support, dynamic PNG app icons, and an inline Web App Manifest (`display: standalone`) for full-screen Home Screen installation.
