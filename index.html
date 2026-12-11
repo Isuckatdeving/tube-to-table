@@ -1388,6 +1388,90 @@
       cursor: pointer;
     }
 
+    /* ================= AMAZON RUFUS MODAL ================= */
+    .btn-amazon {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: rgba(251, 191, 36, 0.5);
+      color: #fef3c7;
+    }
+
+    .btn-amazon:hover {
+      background: rgba(245, 158, 11, 0.36);
+      border-color: rgba(251, 191, 36, 0.8);
+      color: #ffffff;
+    }
+
+    .amazon-store-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .amazon-store-pill {
+      padding: 10px 8px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .amazon-store-pill:hover {
+      border-color: var(--primary-border);
+      background: var(--surface-hover);
+    }
+
+    .amazon-store-pill.selected {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.14);
+      color: var(--text);
+    }
+
+    .amazon-prompt-preview {
+      width: 100%;
+      min-height: 170px;
+      max-height: 260px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      resize: vertical;
+      outline: none;
+    }
+
+    .amazon-prompt-preview:focus {
+      border-color: #f59e0b;
+    }
+
+    .amazon-hint {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 12px;
+    }
+
+    .amazon-toggles-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
     /* ================= PRINT SHEET (CLASSIC 2-COL & CURSIVE CHECKLIST) ================= */
     #print-sheet { display: none; }
 
@@ -1641,9 +1725,12 @@
               <h2>🛒 Shopping List</h2>
               <p id="sidebar-recipe-count">0 recipes selected</p>
             </div>
-            <div style="display: flex; gap: 6px;">
+            <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
               <button class="btn btn-sm" onclick="openPrintModal()" title="Choose print style and print shopping list" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: white;">
                 🖨️ Print ▾
+              </button>
+              <button class="btn btn-sm btn-amazon" onclick="openAmazonModal()" title="Copy shopping list prompt for Amazon Rufus / Fresh">
+                🛍️ Amazon
               </button>
               <button class="btn btn-sm btn-primary" onclick="copyShoppingList()" title="Copy checklist to clipboard">
                 📋 Copy
@@ -1750,8 +1837,9 @@
         <h2>🛒 Shopping List</h2>
         <p id="drawer-recipe-count">0 recipes selected</p>
       </div>
-      <div style="display: flex; gap: 6px;">
+      <div style="display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end;">
         <button class="btn btn-sm" onclick="openPrintModal()" style="background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.25); color: white;">🖨️ Print ▾</button>
+        <button class="btn btn-sm btn-amazon" onclick="openAmazonModal()" title="Copy shopping list prompt for Amazon Rufus / Fresh">🛍️ Amazon</button>
         <button class="btn btn-sm btn-primary" onclick="copyShoppingList()">📋 Copy</button>
         <button class="btn btn-sm" onclick="closeMobileDrawer()">✕</button>
       </div>
@@ -1943,6 +2031,62 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-sm" onclick="closePrintModal()">Cancel</button>
         <button type="button" class="btn btn-primary" onclick="executePrintShoppingList()">🖨️ Print Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL: SEND TO AMAZON (RUFUS PROMPT) ==================== -->
+  <div class="modal-overlay" id="amazon-modal" onclick="if(event.target === this) closeAmazonModal()">
+    <div class="modal-card" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3>🛍️ Send List to Amazon</h3>
+        <button class="btn btn-sm" onclick="closeAmazonModal()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="modal-section">
+          <div class="modal-section-title">Choose Amazon Storefront</div>
+          <div class="amazon-store-grid">
+            <button type="button" class="amazon-store-pill" id="amazon-store-fresh" onclick="selectAmazonStore('fresh')">
+              <span style="font-size: 1.2rem;">🥬</span>
+              <span>Amazon Fresh</span>
+            </button>
+            <button type="button" class="amazon-store-pill" id="amazon-store-wholefoods" onclick="selectAmazonStore('wholefoods')">
+              <span style="font-size: 1.2rem;">🥑</span>
+              <span>Whole Foods</span>
+            </button>
+            <button type="button" class="amazon-store-pill" id="amazon-store-amazon" onclick="selectAmazonStore('amazon')">
+              <span style="font-size: 1.2rem;">📦</span>
+              <span>Amazon.com</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="amazon-toggles-stack">
+          <label class="print-option-toggle">
+            <span>Skip items already in my Pantry</span>
+            <input type="checkbox" id="amazon-skip-pantry" onchange="toggleAmazonSkipPantry(this.checked)" />
+          </label>
+          <label class="print-option-toggle">
+            <span>Include checked-off items</span>
+            <input type="checkbox" id="amazon-include-checked" onchange="toggleAmazonIncludeChecked(this.checked)" />
+          </label>
+        </div>
+
+        <div class="modal-section" style="margin-top: 4px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+            <div class="modal-section-title" style="margin-bottom: 0;">Prompt for Amazon Rufus</div>
+            <span id="amazon-items-badge" style="font-size: 0.74rem; font-weight: 700; color: var(--primary);">0 items</span>
+          </div>
+          <textarea id="amazon-prompt-text" class="amazon-prompt-preview" spellcheck="false"></textarea>
+        </div>
+
+        <div class="amazon-hint">
+          💡 <strong>How to use:</strong> Tap <strong>Copy &amp; Open Amazon</strong>, open <strong>Rufus</strong> (the AI chat icon in the Amazon app or website), and paste the prompt to add these items to your cart.
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-sm" onclick="copyAmazonPrompt()">📋 Copy Only</button>
+        <button type="button" class="btn btn-primary" onclick="copyAndOpenAmazon()">🛍️ Copy &amp; Open Amazon</button>
       </div>
     </div>
   </div>
@@ -5324,6 +5468,9 @@
       hideCheckedInShopping: false,
       includeCheckedInPrint: false,
       printStyle: "classic",
+      amazonStore: "fresh",
+      amazonSkipPantry: true,
+      amazonIncludeChecked: false,
       selectedRecipeIds: [],
       cookThisWeekIds: [],
       recipeMultipliers: {},
@@ -5421,7 +5568,10 @@
         { key: "hidePantryInShopping", value: appSettings.hidePantryInShopping },
         { key: "hideCheckedInShopping", value: appSettings.hideCheckedInShopping },
         { key: "includeCheckedInPrint", value: appSettings.includeCheckedInPrint },
-        { key: "printStyle", value: appSettings.printStyle || "classic" }
+        { key: "printStyle", value: appSettings.printStyle || "classic" },
+        { key: "amazonStore", value: appSettings.amazonStore || "fresh" },
+        { key: "amazonSkipPantry", value: appSettings.amazonSkipPantry !== false },
+        { key: "amazonIncludeChecked", value: !!appSettings.amazonIncludeChecked }
       ]);
     }
 
@@ -6215,6 +6365,161 @@
       document.execCommand("copy");
       document.body.removeChild(textarea);
       showToast("✓ Copied to clipboard!");
+    }
+
+    // =========================================================================
+    // 3B. SEND TO AMAZON (RUFUS AI PROMPT)
+    // =========================================================================
+    const AMAZON_STORES = {
+      fresh: {
+        label: "Amazon Fresh",
+        url: "https://www.amazon.com/alm/storefront?almBrandId=QW1hem9uIEZyZXNo"
+      },
+      wholefoods: {
+        label: "Whole Foods",
+        url: "https://www.amazon.com/alm/storefront?almBrandId=VUZHIFdob2xlIEZvb2Rz"
+      },
+      amazon: {
+        label: "Amazon",
+        url: "https://www.amazon.com/"
+      }
+    };
+
+    function formatQtyForAmazon(qty) {
+      if (!qty || qty === "As needed") return "";
+      const buyMatch = qty.match(/\(buy\s+(\d+)\)/i);
+      if (buyMatch) return buyMatch[1];
+      // Strip parenthetical metric conversions like "1.5 lbs (680 g)" -> "1.5 lbs"
+      return qty.replace(/\s*\([^)]*\)\s*/g, " ").trim();
+    }
+
+    function buildAmazonPromptData() {
+      const { groups } = aggregateIngredients();
+      const skipPantry = appSettings.amazonSkipPantry !== false;
+      const includeChecked = !!appSettings.amazonIncludeChecked;
+      const storeKey = AMAZON_STORES[appSettings.amazonStore] ? appSettings.amazonStore : "fresh";
+      const store = AMAZON_STORES[storeKey];
+
+      const itemLines = [];
+      for (const cat of CATEGORY_ORDER) {
+        const items = groups[cat];
+        if (!items || items.length === 0) continue;
+        items.forEach(it => {
+          if (!includeChecked && state.checkedShopItems.has(it.id)) return;
+          if (skipPantry && it.inPantry) return;
+          const cleanQty = formatQtyForAmazon(it.qty);
+          const line = cleanQty ? `- ${cleanQty} ${it.name}` : `- ${it.name}`;
+          itemLines.push(line);
+        });
+      }
+
+      if (itemLines.length === 0) {
+        return { text: "", count: 0, store };
+      }
+
+      const header = `Please add these grocery items to my ${store.label} cart:`;
+      return {
+        text: `${header}\n${itemLines.join("\n")}`,
+        count: itemLines.length,
+        store
+      };
+    }
+
+    function updateAmazonModalUI() {
+      const storeKey = AMAZON_STORES[appSettings.amazonStore] ? appSettings.amazonStore : "fresh";
+      ["fresh", "wholefoods", "amazon"].forEach(k => {
+        const el = document.getElementById(`amazon-store-${k}`);
+        if (el) el.classList.toggle("selected", k === storeKey);
+      });
+
+      const skipPantryEl = document.getElementById("amazon-skip-pantry");
+      if (skipPantryEl) skipPantryEl.checked = appSettings.amazonSkipPantry !== false;
+
+      const incCheckedEl = document.getElementById("amazon-include-checked");
+      if (incCheckedEl) incCheckedEl.checked = !!appSettings.amazonIncludeChecked;
+
+      const { text, count } = buildAmazonPromptData();
+      const textarea = document.getElementById("amazon-prompt-text");
+      const badge = document.getElementById("amazon-items-badge");
+      if (textarea) {
+        textarea.value = count > 0
+          ? text
+          : "No remaining items to send (all items are checked off or in your Pantry).";
+      }
+      if (badge) {
+        badge.textContent = `${count} item${count === 1 ? "" : "s"}`;
+      }
+    }
+
+    function openAmazonModal() {
+      const { totalItemsCount } = aggregateIngredients();
+      if (totalItemsCount === 0) {
+        showToast("Select recipes first to build an Amazon list!", true);
+        return;
+      }
+      updateAmazonModalUI();
+      document.getElementById("amazon-modal").classList.add("open");
+    }
+
+    function closeAmazonModal() {
+      document.getElementById("amazon-modal").classList.remove("open");
+    }
+
+    function selectAmazonStore(storeKey) {
+      if (!AMAZON_STORES[storeKey]) return;
+      appSettings.amazonStore = storeKey;
+      saveUIState();
+      updateAmazonModalUI();
+    }
+
+    function toggleAmazonSkipPantry(checked) {
+      appSettings.amazonSkipPantry = !!checked;
+      saveUIState();
+      updateAmazonModalUI();
+    }
+
+    function toggleAmazonIncludeChecked(checked) {
+      appSettings.amazonIncludeChecked = !!checked;
+      saveUIState();
+      updateAmazonModalUI();
+    }
+
+    function copyTextToClipboard(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text)
+          .then(() => showToast(successMsg))
+          .catch(() => {
+            fallbackCopy(text);
+            showToast(successMsg);
+          });
+      } else {
+        fallbackCopy(text);
+        showToast(successMsg);
+      }
+    }
+
+    function copyAmazonPrompt() {
+      const { count } = buildAmazonPromptData();
+      const textarea = document.getElementById("amazon-prompt-text");
+      const text = textarea ? textarea.value.trim() : "";
+      if (count === 0 || !text) {
+        showToast("No items to copy — adjust toggles or select recipes.", true);
+        return;
+      }
+      copyTextToClipboard(text, `✓ Copied ${count} item${count === 1 ? "" : "s"} for Amazon Rufus!`);
+    }
+
+    function copyAndOpenAmazon() {
+      const { count, store } = buildAmazonPromptData();
+      const textarea = document.getElementById("amazon-prompt-text");
+      const text = textarea ? textarea.value.trim() : "";
+      if (count === 0 || !text) {
+        showToast("No items to send — adjust toggles or select recipes.", true);
+        return;
+      }
+      copyTextToClipboard(text, `✓ Copied! Paste into Rufus on ${store.label}`);
+      window.open(store.url, "_blank", "noopener,noreferrer");
+      closeAmazonModal();
     }
 
     // =========================================================================
