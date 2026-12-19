@@ -2,7 +2,7 @@
 
 **🌐 Live App:** [https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/)
 
-A single-page, local-first, mobile-friendly interactive dashboard for managing recipes, planning weekly meals, matching pantry ingredients, and generating smart combined grocery lists — powered by **IndexedDB (Dexie.js)** and **Google Gemini AI**.
+A lightweight, single-file, local-first, mobile-friendly dashboard for managing recipes, planning weekly meals, matching pantry ingredients, printing checklists, and sending clean grocery prompts to Amazon Rufus — powered by **IndexedDB (Dexie.js)** and **Google Gemini AI**.
 
 ---
 
@@ -10,9 +10,10 @@ A single-page, local-first, mobile-friendly interactive dashboard for managing r
 
 Unlike bloated recipe and grocery apps packed with paywalls, pop-up ads, forced logins, and user tracking, this app runs completely free right in your browser:
 
-- **No ads, no subscriptions, no accounts** — open the link and start using it immediately.
+- **No ads, no subscriptions, no accounts** — open the link and start building your own recipe library immediately.
+- **Clean empty-skeleton start** — zero hard-coded starter recipes baked into the file; import your own recipes via Gemini AI or restore your personal JSON backup in Settings.
 - **Zero tracking or third-party servers** — all recipes, grocery lists, pantry selections, and settings stay privately on your device in local IndexedDB.
-- **Bring Your Own Key (optional)** — AI recipe importing uses your own Google Gemini API key, stored locally on your device and sent only directly to Google's API.
+- **Bring Your Own Key (optional)** — AI recipe importing uses your own Google Gemini API key, stored locally in IndexedDB and sent only directly to Google's Gemini API.
 
 ---
 
@@ -20,20 +21,20 @@ Unlike bloated recipe and grocery apps packed with paywalls, pop-up ads, forced 
 
 1. **Open the Dashboard:**
    * Launch the live app at **[https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/)** (or open [index.html](index.html) locally in any modern browser).
-   * On first launch, **17 starter recipes** are automatically seeded into your browser's local IndexedDB database.
+   * Starts clean with an empty local recipe database ready for your recipes.
 
-2. **Add New Recipes (In-App with Gemini AI):**
-   * Click **⚙️ Settings** to add your Google Gemini API key and pick a model (stored locally in IndexedDB).
+2. **Add Recipes with Gemini AI:**
+   * Click **⚙️ Settings** to add your Google Gemini API key, fetch available models for your key, and test the connection.
    * Click **➕ Add Recipe** to import recipes directly from a **YouTube / Shorts URL**, **Pinterest Pin (`pinterest.com` / `pin.it`)**, **recipe webpage URL**, or **pasted recipe text** — no build step required.
 
-3. **Back Up or Transfer Your Data:**
-   * Open **⚙️ Settings → IndexedDB Data Management** to export a timestamped JSON backup (`Recipes-Backup-YYYY-MM-DD.json`) or restore a previous backup on another device/browser.
+3. **Back Up, Restore & Normalize Your Data:**
+   * Open **⚙️ Settings → IndexedDB Data Management** to export a timestamped JSON backup (`Recipes-Backup-YYYY-MM-DD.json`, including your recipes and settings), restore a backup on another device, or run **✨ Normalize Recipes** to standardize naming, keys, units, and aisles across all saved recipes.
 
 ---
 
 ## 📱 Install as an App on Your Phone
 
-You can install the dashboard straight to your Home Screen so it launches **full-screen with its own app icon** — no app store required:
+Install the dashboard straight to your Home Screen so it launches **full-screen with its own app icon** — no app store required:
 
 - **Android (Chrome):**
   1. Open [https://isuckatdeving.github.io/tube-to-table/](https://isuckatdeving.github.io/tube-to-table/) in **Chrome**.
@@ -48,45 +49,40 @@ You can install the dashboard straight to your Home Screen so it launches **full
 
 ## ✨ Features
 
-### 🤖 Gemini AI Recipe Importer & Management
-- **Multi-Source URL Extraction:** Paste a YouTube video or Short (analyzes video frames & audio), Pinterest pin, or web recipe link. Automatically detects thumbnails and source badges (`▶ Watch`, `📌 View Pin`, `🔗 Recipe`).
-- **Paste Text Mode:** Paste raw ingredients, captions, or recipes from TikTok, Instagram, or any site with an optional dish title.
-- **Re-analyze & Delete Cards:** Click **🔄 Re-analyze** on any recipe card to re-extract measurements using another Gemini model or additional creator notes, or **🗑️** to remove a recipe from local storage.
-- **Configurable AI Settings:** Choose between `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.5-pro`, or a custom model ID, with **↻ Fetch Available Models** and **⚡ Test API Connection** built into the Settings modal.
+### 🤖 Gemini AI Recipe Importer & Cross-Model Consistency
+- **Multi-Source Extraction:** Paste a YouTube video or Short (analyzes video frames & audio), Pinterest pin, or web recipe link (uses `url_context` + `google_search` with automatic fallback), or switch to **📝 Paste Text** for TikTok, Instagram, or custom notes.
+- **Seamless Free-Model Swapping:** Automatically adapts `thinkingConfig`, `temperature`, `maxOutputTokens`, `responseSchema`, and web tools across `gemini-2.5-flash`, `gemini-2.5-flash-lite`, `gemini-2.5-pro`, `gemini-3*`, `gemini-2.0-flash`, and text-only `gemma-3` models, with **↻ Fetch Available Models** (cached locally) and **⚡ Test API Connection**.
+- **Deterministic Ingredient Normalization:** Every imported recipe passes through a shared client-side normalizer that standardizes grocery names, ASCII keys, units (including `ml`/`l` and butter sticks), and aisle categories — keeping ingredients consistent even when switching between different free models.
+- **Re-analyze & Delete Cards:** Click **🔄 Re-analyze** on any recipe card to re-extract measurements with another model or extra notes, or **🗑️** to delete a recipe locally.
 
-### 💾 Local-First IndexedDB Storage & Backups
-- **Zero-Backend Persistence (Dexie.js):** Recipes, selected meals, weekly plans, batch multipliers, checked grocery items, pantry selections, theme, and API settings are saved automatically in your browser's IndexedDB (`RecipePlannerDB`).
-- **One-Click Backup & Restore:** Export everything to JSON, restore from a JSON backup, **↺ Restore Starter 17** recipes at any time, or **🗑 Wipe Recipes** (while keeping your API key and settings intact).
+### 🛍️ Send to Amazon (Rufus AI Prompt)
+- **Storefront Selector:** Target **Amazon Fresh**, **Whole Foods**, or **Amazon.com**.
+- **Smart Grocery Cleanup:** Automatically drops non-grocery items (water, ice), merges duplicate entries, converts garlic cloves to bulbs/heads, strips prep adjectives, and keeps quantities only where helpful for shopping (meats/seafood weights & cans, bulk produce, countable produce, and eggs) while dropping recipe-level `tsp`/`tbsp` measurements for spices, herbs, oils, and condiments.
+- **Quick Filters:** Toggle **Smart grocery list**, **Skip kitchen basics (salt, pepper, oils)**, **Skip spices & dried seasonings**, **Skip items already in my Pantry**, and **Include checked-off items**, with a live item counter and editable prompt preview.
+- **1-Click Send:** Tap **🛍️ Copy & Open Amazon** (or **📋 Copy Only**) and paste directly into Amazon Rufus to add your list to your cart.
 
 ### 🍳 Three Integrated Views
-- **📋 Recipes & Shopping List:** Browse, search, select, and scale recipes alongside a live, sticky grocery sidebar (or mobile slide-up drawer).
-- **🧊 Pantry — What Can I Cook?:** Search and filter ingredients by category, tap what you already have at home, and rank recipes by match percentage using **Best Match** or **Must Have All** modes. Includes a **Hide Pantry** toggle in the Shopping List so you don't buy items you already own.
-- **🍳 Cook This Week:** Tap **🍳 + Week** on any recipe card to build your weekly meal plan. Adding, removing, or clearing weekly recipes automatically syncs with your Shopping List.
+- **📋 Recipes & Shopping List:** Browse, search, select, and scale recipes alongside a unified responsive shopping panel (sticky sidebar on desktop, slide-up drawer on mobile).
+- **🧊 Pantry — What Can I Cook?:** Search and filter standardized ingredients by category, tap what you already have at home, and rank recipes by match percentage using **Best Match** or **Must Have All** modes. Includes a **Hide Pantry** toggle in the Shopping List.
+- **🍳 Cook This Week:** Tap **🍳 + Week** on any recipe card to build your weekly meal plan, synced automatically with your Shopping List, with a quick **🛒 View Shopping List** jump button.
 
 ### 🛒 Smart Grocery Aggregation, Checklist & Printing
-- **Batch Multipliers (`1x`, `2x`, etc.):** Scale any selected recipe up for meal prep.
-- **Smart Numerical Quantity Aggregation:**
-  - Combines identical ingredients across all selected recipes.
-  - **Whole items & fractions:** Adds whole and fractional counts and shows how many to buy (e.g., $1\frac{1}{2}$ onions $\rightarrow$ **$1\frac{1}{2}$ (buy 2)**).
-  - **Automatic Unit Conversions:** Consolidates weights (`g`, `kg`, `oz`, `lb`), volumes (`tsp`, `tbsp`, `cup`), garlic cloves, and countable units cleanly.
+- **Batch Multipliers (`1x`–`10x`):** Scale any selected recipe up for meal prep.
+- **Canonical Quantity Aggregation:**
+  - Combines identical ingredients into a single row across recipes without splitting across aisles or unit families.
+  - **Whole items & fractions:** Adds whole and fractional counts and shows how many to buy (e.g., 1 ½ onions → **1 ½ (buy 2)**).
+  - **Automatic Unit Conversions:** Consolidates weights (`g`, `kg`, `oz`, `lb`), volumes (`tsp`, `tbsp`, `cup`, `ml`, `l`), garlic cloves, and packaged units (`can`, `packet`, `bunch`, etc.).
 - **Aisle Categorization:**
   - 🥦 Produce & Citrus
   - 🥩 Meat, Poultry & Seafood
   - 🥛 Dairy & Eggs
   - 🍞 Bakery, Bread & Wraps
   - 🧂 Pantry, Grains & Seasoning
-  - 📦 Other Essentials
-- **In-Store Grocery Checklist Controls:**
-  - Interactive checkboxes that sort checked items to the bottom as you shop.
-  - **Hide Checked / Show Checked** toggle to focus only on remaining items, plus **Reset** to clear checkmarks.
-- **🖨️ Selectable Print Styles (Classic 2-Column & Cursive Checklist):**
-  - Click **🖨️ Print ▾** to choose between the **Classic 2-Column** ink-saving aisle sheet (with dotted leaders, date, and recipe summary) or the **Cursive Checklist** (a simple single-column handwritten-style checkbox list).
-  - Includes an **Include checked-off items** toggle and remembers your preferred print style in IndexedDB.
-- **1-Click 📋 Copy to Clipboard:**
-  - Exports a clean, formatted shopping list with `[ ]` checkboxes and recipe credits ready to paste into Apple Notes, Google Keep, or a text message.
+- **In-Store Checklist & Export:**
+  - Interactive checkboxes (keyboard & touch accessible) that sort checked items to the bottom, plus **Hide Checked / Show Checked** and **Reset**.
+  - **🖨️ Selectable Print Styles:** Choose between **Classic 2-Column** (ink-saving aisle sheet with dotted leaders) or **Cursive Checklist** (single-column handwritten-style checkboxes), with an option to include checked items.
+  - **📋 Copy to Clipboard:** Exports a clean `[ ]` checklist ready for Apple Notes, Google Keep, or text messages.
 
-### 🎨 UI & Mobile Experience
-- **Default Dark Mode + Light Mode Toggle:** Modern dark theme by default with a 1-click theme switcher saved in IndexedDB.
-- **Independent Expand / Collapse:** Tap **▾ Show Ingredients** on any card, or use the header **▾ Expand** / **▴ Collapse** and **✓ All** / **✕ Clear** controls.
-- **Live Search & Filter:** Instant filtering by recipe title or ingredient (e.g., typing "chicken" or "onion").
-- **Mobile & Standalone App Optimized (iPhone & Android):** Floating shopping bar, smooth slide-up grocery drawer, safe-area viewport support, dynamic PNG app icons, and an inline Web App Manifest (`display: standalone`) for full-screen Home Screen installation.
+### 💾 Local-First Storage & Runtime Dependencies
+- **Dexie.js / IndexedDB (`RecipePlannerDB`):** Persists all recipes, weekly plans, batch multipliers, checked items, pantry selections, theme, print style, Amazon preferences, cached model list, and Gemini settings locally on your device.
+- **Single-File Architecture:** Entire app lives in [index.html](index.html) with lightweight CDN runtime links for Dexie.js (`unpkg.com`) and Google Fonts (`Plus Jakarta Sans` & `Caveat`).
